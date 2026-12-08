@@ -41,6 +41,14 @@ std::vector<std::string> execLines(const char *cmd) {
   return lines;
 }
 
+int exec(const std::string &command) {
+  int result = std::system(command.c_str());
+  if (result != 0) {
+    std::cerr << "Command failed: " << command << std::endl;
+  }
+  return result;
+}
+
 int main() {
   std::vector<std::string> diffLines;
 
@@ -61,8 +69,19 @@ int main() {
   for (size_t i = 0; i < diffLines.size(); ++i) {
     std::cout << diffLines[i] << " ";
   }
-
   std::cout << std::endl;
+
+  std::string cmd{"git commit -m \""};
+
+  for (size_t i = 0; i < diffLines.size(); ++i) {
+    cmd += diffLines[i] + " ";
+  }
+  cmd += "\"";
+
+  if (exec("git add .") != 0)
+    return 1;
+  if (exec(cmd) != 0)
+    return 1;
 
   return 0;
 }
